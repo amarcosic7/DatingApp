@@ -1,9 +1,11 @@
 using System;
+using System.Text.RegularExpressions;
 using API.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using Group = API.Entities.Group;
 
 namespace API.Data;
 
@@ -14,6 +16,8 @@ public class AppDbContext(DbContextOptions options) : IdentityDbContext<AppUser>
     public DbSet<MemberLike> Likes { get; set; }
 
     public DbSet<Message> Messages { get; set; }
+    public DbSet<Group> Groups { get; set; }
+    public DbSet<Connection> Connections { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -21,23 +25,23 @@ public class AppDbContext(DbContextOptions options) : IdentityDbContext<AppUser>
 
         modelBuilder.Entity<IdentityRole>()
             .HasData(
-                new IdentityRole{Id =  "member-id", Name = "Member", NormalizedName = "MEMBER"},
-                new IdentityRole{Id =  "moderator-id", Name = "Moderator", NormalizedName = "MODERATOR"},
-                new IdentityRole{Id =  "admin-id", Name = "Admin", NormalizedName = "ADMIN"}
+                new IdentityRole { Id = "member-id", Name = "Member", NormalizedName = "MEMBER" },
+                new IdentityRole { Id = "moderator-id", Name = "Moderator", NormalizedName = "MODERATOR" },
+                new IdentityRole { Id = "admin-id", Name = "Admin", NormalizedName = "ADMIN" }
             );
 
         modelBuilder.Entity<Message>()
-            .HasOne(x=>x.Recipient)
+            .HasOne(x => x.Recipient)
             .WithMany(m => m.MessagesReceived)
             .OnDelete(DeleteBehavior.Restrict);
 
-         modelBuilder.Entity<Message>()
-            .HasOne(x=>x.Sender)
-            .WithMany(m => m.MessagesSent)
-            .OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<Message>()
+           .HasOne(x => x.Sender)
+           .WithMany(m => m.MessagesSent)
+           .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<MemberLike>()
-            .HasKey(x=> new {x.SourceMemberId, x.TargetMemberId});
+            .HasKey(x => new { x.SourceMemberId, x.TargetMemberId });
 
         modelBuilder.Entity<MemberLike>()
             .HasOne(s => s.SourceMember)
@@ -52,12 +56,12 @@ public class AppDbContext(DbContextOptions options) : IdentityDbContext<AppUser>
             .OnDelete(DeleteBehavior.NoAction);
 
 
-        var dateTimeConverter = new ValueConverter<DateTime,DateTime>(
+        var dateTimeConverter = new ValueConverter<DateTime, DateTime>(
             v => v.ToUniversalTime(),
             v => DateTime.SpecifyKind(v, DateTimeKind.Utc)
         );
-        
-        var nullabledateTimeConverter = new ValueConverter<DateTime?,DateTime?>(
+
+        var nullabledateTimeConverter = new ValueConverter<DateTime?, DateTime?>(
             v => v.HasValue ? v.Value.ToUniversalTime() : null,
             v => v.HasValue ? DateTime.SpecifyKind(v.Value, DateTimeKind.Utc) : null
         );
@@ -66,11 +70,11 @@ public class AppDbContext(DbContextOptions options) : IdentityDbContext<AppUser>
         {
             foreach (var property in entityType.GetProperties())
             {
-                if(property.ClrType == typeof(DateTime))
+                if (property.ClrType == typeof(DateTime))
                 {
                     property.SetValueConverter(dateTimeConverter);
                 }
-                else if(property.ClrType == typeof(DateTime?))
+                else if (property.ClrType == typeof(DateTime?))
                 {
                     property.SetValueConverter(nullabledateTimeConverter);
                 }

@@ -28,33 +28,33 @@ public class MessageRepository(AppDbContext context) : IMessageRepository
     public async Task<PaginatedResult<MessageDto>> GetMessagesForMember(MessageParams messageParams)
     {
         var query = context.Messages
-            .OrderByDescending(x=>x.MessageSent)
+            .OrderByDescending(x => x.MessageSent)
             .AsQueryable();
 
         query = messageParams.Container switch
         {
-            "Outbox" => query.Where(x=> x.SenderId == messageParams.MemberId 
+            "Outbox" => query.Where(x => x.SenderId == messageParams.MemberId
                 && x.SenderDeleted == false),
-            _ => query.Where(x=>x.RecipientId == messageParams.MemberId 
+            _ => query.Where(x => x.RecipientId == messageParams.MemberId
                 && x.RecipientDeleted == false)
         };
 
         var messageQuery = query.Select(MessageExtensions.ToDtoProjection());
 
-        return await PaginationHelper.CreateAsync(messageQuery,messageParams.PageNumber,messageParams.PageSize);
+        return await PaginationHelper.CreateAsync(messageQuery, messageParams.PageNumber, messageParams.PageSize);
     }
 
     public async Task<IReadOnlyList<MessageDto>> GetMessageThread(string currentMemberId, string recipientId)
     {
         await context.Messages
-            .Where(x=> x.RecipientId == currentMemberId 
+            .Where(x => x.RecipientId == currentMemberId
             && x.SenderId == recipientId && x.DateRead == null)
-            .ExecuteUpdateAsync(setters => setters.SetProperty(x=>x.DateRead, DateTime.UtcNow));
+            .ExecuteUpdateAsync(setters => setters.SetProperty(x => x.DateRead, DateTime.UtcNow));
 
         return await context.Messages
-            .Where(x=> (x.RecipientId == currentMemberId && x.RecipientDeleted == false && x.SenderId == recipientId)
+            .Where(x => (x.RecipientId == currentMemberId && x.RecipientDeleted == false && x.SenderId == recipientId)
             || (x.SenderId == currentMemberId && x.SenderDeleted == false && x.RecipientId == recipientId))
-            .OrderBy(x=>x.MessageSent)
+            .OrderBy(x => x.MessageSent)
             .Select(MessageExtensions.ToDtoProjection())
             .ToListAsync();
     }
@@ -62,6 +62,30 @@ public class MessageRepository(AppDbContext context) : IMessageRepository
     public async Task<bool> SaveAllAsync()
     {
         return await context.SaveChangesAsync() > 0;
+    }
+    public void AddGroup(Group group)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task RemoveConnection(string ConnectionId)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<Connection?> GetConnection(string connectionId)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<Group?> GetMessageGroup(string groupName)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<Group?> GetGroupForConnection(string connectionId)
+    {
+        throw new NotImplementedException();
     }
 
 }

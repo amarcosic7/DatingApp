@@ -1,7 +1,9 @@
+using System.Data;
+using System.Text.RegularExpressions;
 using API.DTOs;
 using API.Entities;
 using API.Helpers;
-
+using Group = API.Entities.Group;
 namespace API.Interfaces;
 
 public interface IMessageRepository
@@ -16,5 +18,11 @@ public interface IMessageRepository
 
     Task<IReadOnlyList<MessageDto>>GetMessageThread(string currentMemberId, string recipientId);
     Task<bool> SaveAllAsync();
+
+    void AddGroup(Group group);
+    Task RemoveConnection(string ConnectionId);
+    Task<Connection?> GetConnection(string connectionId);
+    Task<Group?> GetMessageGroup(string groupName);
+    Task<Group?> GetGroupForConnection(string connectionId);
 
 }
