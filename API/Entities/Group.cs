@@ -5,7 +5,7 @@ namespace API.Entities;
 public class Group(string name)
 {
     [Key]
-    public required string Name { get; set; } = name;
+    public string Name { get; set; } = name;
     
     //nav prop
     public ICollection<Connection> Connections { get; set; } = [];

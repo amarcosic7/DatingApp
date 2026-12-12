@@ -1,12 +1,10 @@
-using System;
 using API.DTOs;
 using API.Entities;
 using API.Extensions;
 using API.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
-using Microsoft.Extensions.Primitives;
-
+using Group = API.Entities.Group;
 namespace API.SignalR;
 
 [Authorize]
@@ -48,6 +46,21 @@ public class MessageHub(IMessageRepository messageRepository, IMemberRepository 
             var group = GetGroupName(sender.Id, recipient.Id);
             await Clients.Group(group).SendAsync("NewMessage", message.ToDto());
         }
+    }
+
+    private async Task<bool> AddToGroup(string groupName)
+    {
+        var group = await messageRepository.GetMessageGroup(groupName);
+        var connection = new Connection(Context.ConnectionId, GetUserId());
+
+        if(group == null)
+        {
+            group = new Group(groupName);
+            messageRepository.AddGroup(group);
+        }
+        group.Connections.Add(connection);
+
+        return await messageRepository.SaveAllAsync();
     }
 
     public override Task OnDisconnectedAsync(Exception? exception)
