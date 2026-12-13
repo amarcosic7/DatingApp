@@ -16,6 +16,7 @@ public class MessageHub(IMessageRepository messageRepository, IMemberRepository 
         var otherUser = httpContext?.Request?.Query["userId"].ToString() ?? throw new HubException("Other user not found");
         var groupName = GetGroupName(GetUserId(), otherUser);
         await Groups.AddToGroupAsync(Context.ConnectionId, groupName);
+        await AddToGroup(groupName);
 
         var messages = await messageRepository.GetMessageThread(GetUserId(), otherUser);
 
@@ -39,12 +40,20 @@ public class MessageHub(IMessageRepository messageRepository, IMemberRepository 
             RecipientId = recipient.Id,
             Content = createMessageDto.Content
         };
+
+        var groupName = GetGroupName(sender.Id, recipient.Id);
+        var group = await messageRepository.GetMessageGroup(groupName);
+
+        if(group != null && group.Connections.Any(x=>x.userId == message.RecipientId))
+        {
+            message.DateRead = DateTime.UtcNow;
+        }
+
         messageRepository.AddMessage(message);
 
         if(await messageRepository.SaveAllAsync())
         {
-            var group = GetGroupName(sender.Id, recipient.Id);
-            await Clients.Group(group).SendAsync("NewMessage", message.ToDto());
+            await Clients.Group(groupName).SendAsync("NewMessage", message.ToDto());
         }
     }
 
@@ -63,9 +72,10 @@ public class MessageHub(IMessageRepository messageRepository, IMemberRepository 
         return await messageRepository.SaveAllAsync();
     }
 
-    public override Task OnDisconnectedAsync(Exception? exception)
+    public override async Task OnDisconnectedAsync(Exception? exception)
     {
-        return base.OnDisconnectedAsync(exception);
+        await messageRepository.RemoveConnection(Context.ConnectionId);
+        await base.OnDisconnectedAsync(exception);
     }
 
     private static string GetGroupName(string? caller, string? other)

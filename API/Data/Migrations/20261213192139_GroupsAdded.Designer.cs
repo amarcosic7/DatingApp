@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace API.Data.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261211215639_MessageGroupAdded")]
-    partial class MessageGroupAdded
+    [Migration("20261213192139_GroupsAdded")]
+    partial class GroupsAdded
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
