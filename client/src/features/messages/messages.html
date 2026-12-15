@@ -42,7 +42,7 @@
                     </div>
                 </td>
                 <td class="truncate w-4/9">{{ message.content }}</td>
-                <td class="w-2/9 text-sm">{{ message.messageSent | date: "medium" }}</td>
+                <td class="w-2/9 text-sm text-base-content/70">{{ message.messageSent | date: "medium" }}</td>
                 <td class="w-1/9 text-right">
                     <button type="button" (click)="deleteMessage($event, message.id)"
                         title="Delete message" aria-label="Delete message"
