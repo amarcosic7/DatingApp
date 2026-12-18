@@ -34,4 +34,13 @@ public class PresenceTracker
     {
         return Task.FromResult(OnlineUsers.Keys.OrderBy(k => k).ToArray());
     }
+
+    public Task<List<string>> GetConnectionsForUsers(string userId)
+    {
+        if(OnlineUsers.TryGetValue(userId,out var connections))
+        {
+            return Task.FromResult(connections.Keys.ToList());
+        }
+        return Task.FromResult(new List<string>());
+    }
 }
