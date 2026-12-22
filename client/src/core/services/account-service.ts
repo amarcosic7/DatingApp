@@ -43,24 +43,24 @@ export class AccountService {
     return this.http.post<User>(this.baseUrl + 'account/refresh-token', {}, { withCredentials: true })
   }
 
-  startTokenRefreshInterval(){
-    setInterval(()=>{
+  startTokenRefreshInterval() {
+    setInterval(() => {
       this.http.post<User>(this.baseUrl + 'account/refresh-token', {}, { withCredentials: true }).subscribe({
-        next: user =>{
+        next: user => {
           this.setCurrentUser(user)
         },
-        error : ()=>{
+        error: () => {
           this.logout()
         }
       })
-    }, 5  * 60 * 1000)
+    }, 5 * 60 * 1000)
   }
 
   setCurrentUser(user: User) {
     user.roles = this.getRolesFromToken(user);
     this.currentUser.set(user);
     this.likesService.getLikesIds();
-    if(this.presenceService.hubConnection?.state !== HubConnectionState.Connected){
+    if (this.presenceService.hubConnection?.state !== HubConnectionState.Connected) {
       this.presenceService.createHubConnection(user);
     }
   }
@@ -70,6 +70,7 @@ export class AccountService {
     localStorage.removeItem('filters');
     this.likesService.clearLikeIds();
     this.currentUser.set(null);
+    this.presenceService.stopHubConnection();
   }
 
   private getRolesFromToken(user: User): string[] {

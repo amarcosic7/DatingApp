@@ -32,20 +32,20 @@ export class PresenceService {
     });
 
     this.hubConnection.on('UserOffline', userId => {
-      this.onlineUsers.update(users => users.filter(x=> x !== userId))
+      this.onlineUsers.update(users => users.filter(x => x !== userId))
     });
 
     this.hubConnection.on("GetOnlineUsers", userIds => {
       this.onlineUsers.set(userIds)
     });
-    
+
     this.hubConnection.on("NewMessageReceived", (message: Message) => {
-      this.toast.info(message.senderDisplayName + ' has sent you a new message');
+      this.toast.info(message.senderDisplayName + ' has sent you a new message', 10000, message.senderImageUrl, `/members/${message.senderId}/messages`);
     })
   }
-      stopHubConnection(){
-        if(this.hubConnection?.state === HubConnectionState.Connected){
-        this.hubConnection.stop().catch(error=>console.log(error));
-        }
-      }
+  stopHubConnection() {
+    if (this.hubConnection?.state === HubConnectionState.Connected) {
+      this.hubConnection.stop().catch(error => console.log(error));
+    }
+  }
 }
