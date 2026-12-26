@@ -15,8 +15,8 @@ import { HasRole } from '../../shared/directives/has-role';
   templateUrl: './nav.html',
   styleUrl: './nav.css',
 })
-export class Nav implements OnInit{
- 
+export class Nav implements OnInit {
+
   protected accountService = inject(AccountService);
   protected busyService = inject(BusyService);
   protected creds: any = {}
@@ -26,36 +26,42 @@ export class Nav implements OnInit{
   protected themes = themes;
   protected loading = signal(false);
 
-  handleSelectTheme(theme: string){
+  handleSelectTheme(theme: string) {
     this.selectedTheme.set(theme);
-    localStorage.setItem('theme',theme);
-    document.documentElement.setAttribute('data-theme',theme);
+    localStorage.setItem('theme', theme);
+    document.documentElement.setAttribute('data-theme', theme);
     const elem = document.activeElement as HTMLDivElement;
-    if(elem){
+    if (elem) {
       elem.blur();
     }
   }
-  
+  handleSelectUserItem(){
+      const elem = document.activeElement as HTMLDivElement;
+      if (elem) {
+        elem.blur();
+      }
+    }
+
   ngOnInit(): void {
-    document.documentElement.setAttribute('data-theme',this.selectedTheme());
+    document.documentElement.setAttribute('data-theme', this.selectedTheme());
   }
 
-  login(){
+  login() {
     this.loading.set(true);
     this.accountService.login(this.creds).subscribe({
       next: () => {
-      this.router.navigateByUrl('/members'),
-      this.toast.success('Logged is successfully'),
-      this.creds = {};
-      },  
-      error: error => {
-      this.toast.error(error.error)
+        this.router.navigateByUrl('/members'),
+          this.toast.success('Logged is successfully'),
+          this.creds = {};
       },
-      complete: ()=> this.loading.set(false)  
+      error: error => {
+        this.toast.error(error.error)
+      },
+      complete: () => this.loading.set(false)
     })
   }
 
-  logout(){
+  logout() {
     this.accountService.logout();
     this.router.navigateByUrl('/');
   }
