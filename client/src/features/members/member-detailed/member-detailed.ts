@@ -6,6 +6,7 @@ import { AgePipe } from '../../../core/pipes/age-pipe';
 import { AccountService } from '../../../core/services/account-service';
 import { MemberService } from '../../../core/services/member-service';
 import { PresenceService } from '../../../core/services/presence-service';
+import { LikesService } from '../../../core/services/likes-service';
 
 @Component({
   selector: 'app-member-detailed',
@@ -20,11 +21,14 @@ export class MemberDetailed implements OnInit{
   private router = inject(Router);
   private accountService = inject(AccountService);
   protected title = signal<string | undefined>('Profile');
+  protected likesService = inject(LikesService);
   protected presenceService = inject(PresenceService);
   private routeId = signal<string | null>(null);
   protected isCurrentUser = computed(()=>{
     return this.accountService.currentUser()?.id === this.routeId();
   })
+  protected hasLiked = computed(()=> this.likesService.likeIds().includes(this.routeId()!));
+
 
   constructor(){
     this.route.paramMap.subscribe(params => {
